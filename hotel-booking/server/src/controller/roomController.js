@@ -19,7 +19,7 @@ const createRoom = async(req,res)=>{
     }
 
     const result = await pool.query(
-        "INSERT INTO rooms (room_type,hotel_id,price_per_night,total_room,capacity) VALUES($1,$2,$3,$4,$5) RETURNING *",[
+        "INSERT INTO room (room_type,hotel_id,price_per_night,total_room,capacity) VALUES($1,$2,$3,$4,$5) RETURNING *",[
         room_type,hotel_id,price_per_night,total_room || 1,capacity])
 
     res.status(201).json(result.rows[0])
@@ -34,7 +34,7 @@ const updateRoom = async (req,res) =>{
     const {id} = req.params
     const {room_type,price_per_night,total_room,capacity} = req.body
 
-    const result = await pool.query("UPDATE rooms set room_type = COALESCE($1,room_type),price_per_night = COALESCE($1,price_per_night),total_room = COALESCE($1,total_room),capacity = COALESCE($1,capacity), WHERE id = $5 RETURNING*)",[room_type,price_per_night,total_room,capacity,id])
+    const result = await pool.query("UPDATE room set room_type = COALESCE($1,room_type),price_per_night = COALESCE($1,price_per_night),total_room = COALESCE($1,total_room),capacity = COALESCE($1,capacity), WHERE id = $5 RETURNING*)",[room_type,price_per_night,total_room,capacity,id])
 
     if(result.rows.length===0){
         return res.json({mssg:"hotel not found"})
@@ -50,7 +50,7 @@ const updateRoom = async (req,res) =>{
 const deleteRoom = async(req,res)=>{
     try {
         const {id} = req.params
-        const result = await pool.query("DELETE FROM rooms WHERE id = $1 RETURNING *",[id])
+        const result = await pool.query("DELETE FROM room WHERE id = $1 RETURNING *",[id])
         if(result.rows.length === 0){
             return res.status(400).json({mssg:"Hotel not found"})
         }

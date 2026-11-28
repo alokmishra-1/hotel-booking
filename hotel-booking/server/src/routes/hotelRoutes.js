@@ -8,8 +8,8 @@ const router = Router()
 router.get('/',getHotel)
 router.get('/:id',getHotelId)
 
-router.post('/',protect,createHotel)
-router.post('/:id/rooms', protect, createRoom)
+router.post('/',protect,adminOnly,createHotel)
+router.post('/:id/room',protect,adminOnly,createRoom)
 router.put('/:id',protect,adminOnly,updateHotel)
 router.delete('/:id',protect,adminOnly,deleteHotel)
 

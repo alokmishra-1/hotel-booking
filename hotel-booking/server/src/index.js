@@ -24,7 +24,7 @@ const PORT = process.env.PORT || 5001
 app.listen(PORT,async()=>{
     try {
        await pool.query('SELECT 1')
-       console.log("database connected") 
+       console.log("database connected")
     } catch (err) {
         console.error(err.message)        
     }

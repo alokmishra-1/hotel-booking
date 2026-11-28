@@ -21,7 +21,7 @@ CREATE TABLE rooms(
     id SERIAL PRIMARY KEY,
     hotel_id INT REFERENCEs hotels(id) ON DELETE CASCADE,
     price_per_night NUMERIC(10,2) NOT NULL,
-    room_type INT NOT NULL,
+    room_type VARCHAR(100) NOT NULL,
     total_room INT NOT NULL DEFAULT 1,
     capacity INT NOT NULL
 );
@@ -37,3 +37,7 @@ CREATE TABLE bookings(
     status VARCHAR(20) DEFAULT 'CONFIRMED',
     CHECK(check_out>check_in)
 )
+
+CREATE INDEX idx_hotels_city ON hotels(city);
+CREATE INDEX idx_rooms_hotel_id ON rooms(hotel_id);
+CREATE INDEX idx_rooms_price ON rooms(price_per_night);
