@@ -41,3 +41,8 @@ CREATE TABLE bookings(
 CREATE INDEX idx_hotels_city ON hotels(city);
 CREATE INDEX idx_rooms_hotel_id ON rooms(hotel_id);
 CREATE INDEX idx_rooms_price ON rooms(price_per_night);
+
+ALTER TABLE bookings ALTER COLUMN status SET DEFAULT 'confirmed';
+UPDATE bookings SET status = LOWER(status);
+CREATE INDEX idx_bookings_room_dates ON bookings(room_id, check_in, check_out);
+CREATE INDEX idx_bookings_user ON bookings(user_id);

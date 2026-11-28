@@ -6,6 +6,7 @@ dotenv.config();
 import authRouter from './routes/routes.js';
 import hotelRoutes from './routes/hotelRoutes.js'
 import roomRoutes from './routes/roomRoutes.js'
+import bookingRoutes from './routes/bookingRoutes.js';
 
 
 const app = express()
@@ -16,7 +17,10 @@ app.use(express.json())
 app.use('/api',authRouter)
 
 app.use('/room',roomRoutes)
+
 app.use('/hotel',hotelRoutes)
+
+app.use('/api/bookings', bookingRoutes);
 
 
 const PORT = process.env.PORT || 5001
