@@ -141,4 +141,178 @@ const createBooking = async (req, res) => {
   }
 };
 
-export {getAvailability,createBooking}
+// id sahi integer hai ya nahi (nahi to 'abc' par Postgres error deta hai)
+const parseId = (value) => {
+  const n = Number(value);
+  if (!Number.isInteger(n) || n <= 0) throw httpError(400, 'Invalid id');
+  return n;
+};
+
+// Hotel + room ki detail ke saath booking ka common SELECT
+const BOOKING_SELECT = `
+  SELECT b.*,
+         r.room_type,
+         h.id AS hotel_id,
+         h.name AS hotel_name,
+         h.city,
+         h.image_url
+  FROM bookings b
+  JOIN room r ON r.id = b.room_id
+  JOIN hotel h ON h.id = r.hotel_id
+`;
+
+// GET /api/bookings/my?status=confirmed
+const getMyBookings = async (req, res) => {
+  try {
+    const { status } = req.query;
+    const params = [req.user.id];
+    let where = 'WHERE b.user_id = $1';
+
+    if (status) {
+      if (!['confirmed', 'cancelled'].includes(status)) {
+        return res.status(400).json({ message: 'status must be confirmed or cancelled' });
+      }
+      params.push(status);
+      where += ` AND b.status = $${params.length}`;
+    }
+
+    const result = await pool.query(
+      `${BOOKING_SELECT} ${where} ORDER BY b.created_at DESC`,
+      params
+    );
+
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+
+// GET /api/bookings/:id  (owner ya admin)
+const getBookingById = async (req, res) => {
+  try {
+    const id = parseId(req.params.id);
+
+    const result = await pool.query(`${BOOKING_SELECT} WHERE b.id = $1`, [id]);
+    const booking = result.rows[0];
+
+    if (!booking) {
+      return res.status(404).json({ message: 'Booking not found' });
+    }
+
+    // Dusre user ki booking dekhne se rokna
+    if (booking.user_id !== req.user.id && req.user.role !== 'admin') {
+      return res.status(403).json({ message: 'Not allowed to view this booking' });
+    }
+
+    res.json(booking);
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ message: err.message });
+    console.error(err);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+
+// PATCH /api/bookings/:id/cancel  (owner ya admin)
+const cancelBooking = async (req, res) => {
+  try {
+    const id = parseId(req.params.id);
+
+    // started: check-in aaj ya usse pehle ka hai? (comparison DB mein karte hain)
+    const found = await pool.query(
+      `SELECT *, (check_in <= CURRENT_DATE) AS started FROM bookings WHERE id = $1`,
+      [id]
+    );
+    const booking = found.rows[0];
+
+    if (!booking) {
+      return res.status(404).json({ message: 'Booking not found' });
+    }
+
+    const isOwner = booking.user_id === req.user.id;
+    const isAdmin = req.user.role === 'admin';
+
+    if (!isOwner && !isAdmin) {
+      return res.status(403).json({ message: 'Not allowed to cancel this booking' });
+    }
+
+    if (booking.status === 'cancelled') {
+      return res.status(400).json({ message: 'Booking is already cancelled' });
+    }
+
+    if (booking.started && !isAdmin) {
+      return res.status(400).json({ message: 'Cannot cancel after check-in date' });
+    }
+
+    // WHERE status = 'confirmed' ki wajah se do cancel requests ek saath aayein
+    // to bhi sirf ek hi update hoga
+    const updated = await pool.query(
+      `UPDATE bookings
+       SET status = 'cancelled'
+       WHERE id = $1 AND status = 'confirmed'
+       RETURNING *`,
+      [id]
+    );
+
+    if (updated.rows.length === 0) {
+      return res.status(409).json({ message: 'Booking was already cancelled' });
+    }
+
+    res.json({ message: 'Booking cancelled', booking: updated.rows[0] });
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ message: err.message });
+    console.error(err);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+
+// GET /api/bookings?status=&page=&limit=  (admin)
+const getAllBookings = async (req, res) => {
+  try {
+    const { status } = req.query;
+    const page = Math.max(parseInt(req.query.page) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(req.query.limit) || 20, 1), 100);
+    const offset = (page - 1) * limit;
+
+    const params = [];
+    let where = '';
+
+    if (status) {
+      if (!['confirmed', 'cancelled'].includes(status)) {
+        return res.status(400).json({ message: 'status must be confirmed or cancelled' });
+      }
+      params.push(status);
+      where = `WHERE b.status = $${params.length}`;
+    }
+
+    params.push(limit, offset);
+
+    const result = await pool.query(
+      `SELECT b.*,
+              u.name AS user_name,
+              u.email AS user_email,
+              r.room_type,
+              h.name AS hotel_name,
+              h.city,
+              COUNT(*) OVER() AS total_count
+       FROM bookings b
+       JOIN users u ON u.id = b.user_id
+       JOIN room r ON r.id = b.room_id
+       JOIN hotel h ON h.id = r.hotel_id
+       ${where}
+       ORDER BY b.created_at DESC
+       LIMIT $${params.length - 1} OFFSET $${params.length}`,
+      params
+    );
+
+    const total = result.rows.length ? Number(result.rows[0].total_count) : 0;
+    const bookings = result.rows.map(({ total_count, ...b }) => b);
+
+    res.json({ total, page, limit, totalPages: Math.ceil(total / limit), bookings });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+
+export {getAvailability,createBooking,getMyBookings,getAllBookings,getBookingById,cancelBooking}
