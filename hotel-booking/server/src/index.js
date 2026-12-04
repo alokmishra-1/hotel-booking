@@ -8,10 +8,24 @@ import hotelRoutes from './routes/hotelRoutes.js'
 import roomRoutes from './routes/roomRoutes.js'
 import bookingRoutes from './routes/bookingRoutes.js';
 import adminRoutes from './routes/AdminRoutes.js';
-
+import dotenv from 'dotenv';
 
 const app = express()
-app.use(cors())
+
+dotenv.config();
+
+if (!process.env.JWT_SECRET) {
+  console.error('JWT_SECRET is missing');
+  process.exit(1);
+}
+
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map((o) => o.trim());
+
+app.use(cors({ origin: allowedOrigins }));
+
+app.get('/health', (req, res) => res.json({ status: 'ok' }));
 
 app.use(express.json())
 
