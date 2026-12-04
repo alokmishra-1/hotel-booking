@@ -2,14 +2,13 @@ import { Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home.jsx';
+import HotelDetail from './pages/HotelDetail.jsx';
+import MyBookings from './pages/MyBookings.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
+import Admin from './pages/admin/Admin.jsx';
 
-// Temporary pages, test ke liye (Step 10 aur 11 mein asli banenge)
-const MyBookings = () => <div className="container"><h2>My Bookings</h2></div>;
-const Admin = () => <div className="container"><h2>Admin Dashboard</h2></div>;
-
-export default function App() {
+function App() {
   return (
     <>
       <Navbar />
@@ -17,6 +16,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/hotel/:id" element={<HotelDetail />} />
 
         <Route
           path="/my-bookings"
@@ -32,3 +32,5 @@ export default function App() {
     </>
   );
 }
+
+export {App}

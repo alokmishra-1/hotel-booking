@@ -80,7 +80,7 @@ const getHotel = async (req, res) => {
       page,
       limit,
       totalPages: Math.ceil(total / limit),
-      hotel,
+      hotels:hotel,
     });
   } catch (err) {
     console.error(err);

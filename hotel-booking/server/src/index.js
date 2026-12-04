@@ -7,6 +7,7 @@ import authRouter from './routes/routes.js';
 import hotelRoutes from './routes/hotelRoutes.js'
 import roomRoutes from './routes/roomRoutes.js'
 import bookingRoutes from './routes/bookingRoutes.js';
+import adminRoutes from './routes/AdminRoutes.js';
 
 
 const app = express()
@@ -14,11 +15,14 @@ app.use(cors())
 
 app.use(express.json())
 
+
+app.use('/admin', adminRoutes);
+
 app.use('/api',authRouter)
 
 app.use('/room',roomRoutes)
 
-app.use('/hotel',hotelRoutes)
+app.use('/api/hotel',hotelRoutes)
 
 app.use('/api/bookings', bookingRoutes);
 
