@@ -7,6 +7,7 @@ import MyBookings from './pages/MyBookings.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import Admin from './pages/admin/Admin.jsx';
+import api from './api/axios.js'
 
 function App() {
   return (
