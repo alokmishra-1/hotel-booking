@@ -7,7 +7,7 @@ import authRouter from './routes/routes.js';
 import hotelRoutes from './routes/hotelRoutes.js'
 import roomRoutes from './routes/roomRoutes.js'
 import bookingRoutes from './routes/bookingRoutes.js';
-import adminRoutes from './routes/AdminRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
 
 const app = express()
 
