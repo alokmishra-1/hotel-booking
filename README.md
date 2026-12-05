@@ -58,13 +58,13 @@ bookings (id, user_id → users, room_id → rooms, check_in, check_out,
 
 ## 📸 Screenshots
 
-| Home / Search | Hotel Detail |
+| Home / Search | My Bookings |
 |---|---|
-| ![Home](screenshots/home.png) |
+| ![Home](hotel-booking/screenshots/home.png) | ![Bookings](hotel-booking/screenshots/booking.png) |
 
-| My Bookings | Admin Dashboard |
-|---|---|
-| ![Bookings](screenshots/bookings.png) | ![Admin](screenshots/admin.png) |
+| Admin Dashboard |
+|---|
+| ![Admin](hotel-booking/screenshots/admin.png) |
 
 ## 🚀 Run locally
 
