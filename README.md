@@ -2,8 +2,8 @@
 
 A full-stack hotel booking platform built with the PERN stack. Users can search hotels, check room availability for any date range and book instantly. Admins manage hotels, rooms and bookings from a dashboard.
 
-🔗 **Live demo:** [YOUR_VERCEL_LINK](YOUR_VERCEL_LINK)
-🔗 **API:** [YOUR_RENDER_LINK](YOUR_RENDER_LINK)
+🔗 **Live demo:**https://hotel-booking-1-iu8n.onrender.com/
+🔗 **API:** https://server-jxum.onrender.com
 
 > ⏳ The backend runs on a free plan and may take about a minute to wake up on the first request.
 
@@ -60,7 +60,7 @@ bookings (id, user_id → users, room_id → rooms, check_in, check_out,
 
 | Home / Search | Hotel Detail |
 |---|---|
-| ![Home](screenshots/home.png) | ![Detail](screenshots/detail.png) |
+| ![Home](screenshots/home.png) |
 
 | My Bookings | Admin Dashboard |
 |---|---|
@@ -150,4 +150,4 @@ VITE_API_URL=http://localhost:5000/api
 ## 👤 Author
 
 **YOUR_NAME**
-[GitHub](https://github.com/YOUR_USERNAME) · [LinkedIn](YOUR_LINKEDIN_LINK)
+[GitHub](https://github.com/alokmishra-1) · [LinkedIn](https://www.linkedin.com/in/alok-mishra-4768b62aa/)
