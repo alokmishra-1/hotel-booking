@@ -1,2 +1,11 @@
+
+# Dependencies
+**/node_modules/
+
+# Environment variables
 .env
-node_modules/.DS_Store
+.env.*
+
+# macOS
+.DS_Store
+**/.DS_Store
