@@ -1,29 +1,40 @@
-import jwt from "jsonwebtoken"
 
-const protect = (req,res,next) =>{
-    const authHeader = req.headers.authorization
-    
-    if(!authHeader || !authHeader.startsWith('Bearer ')){
-        return res.status(400).json({mssg:"token not verified"})
-    }
+import jwt from 'jsonwebtoken';
 
-    const token = authHeader.slice(7).trim();
+const protect = (req, res, next) => {
+  const authHeader = req.headers.authorization;
 
-    try {
-        const decoded = jwt.verify(token,process.env.JWT_SECRET)
-        req.user = decoded
-        next();
-    } catch (err) {
-        console.log("JWT ERROR:", err.message);
-        res.status(401).json({mssg:"token expiry or invalid"})
-    }
-}
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return res.status(401).json({
+      message: 'Authentication token required',
+    });
+  }
 
-const adminOnly = (req,res,next) =>{
-    if(req.user&&req.role=='admin'){
-        return next()
-    }
-    return res.status(401).json({mssg:"admin access only"})
-}
+  const token = authHeader.slice(7).trim();
 
-export {protect, adminOnly}
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    req.user = decoded;
+
+    next();
+  } catch (err) {
+    console.log('JWT ERROR:', err.message);
+
+    return res.status(401).json({
+      message: 'Token expired or invalid',
+    });
+  }
+};
+
+const adminOnly = (req, res, next) => {
+  if (req.user && req.user.role === 'admin') {
+    return next();
+  }
+
+  return res.status(403).json({
+    message: 'Admin access only',
+  });
+};
+
+export { protect, adminOnly };

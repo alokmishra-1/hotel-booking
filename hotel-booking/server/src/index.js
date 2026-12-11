@@ -29,11 +29,11 @@ app.get('/health', (req, res) => res.json({ status: 'ok' }));
 app.use(express.json())
 
 
-app.use('/admin', adminRoutes);
+app.use('/api/admin', adminRoutes);
 
 app.use('/api',authRouter)
 
-app.use('/room',roomRoutes)
+app.use('/api/room', roomRoutes)
 
 app.use('/api/hotel',hotelRoutes)
 
